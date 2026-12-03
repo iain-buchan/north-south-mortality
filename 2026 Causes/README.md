@@ -22,6 +22,7 @@ It follows two papers:
 | [7_life_expectancy.R](7_life_expectancy.R) | Life expectancy from an output of script 1: life expectancy at birth in the North and the South, by sex, in every year and in ten periods; the gap between them divided among the ages and causes of death that make it up, with intervals; and the chance of dying between the ages of 25 and 65. Two charts, as SVG and PNG |
 | [8_excess_over_time.R](8_excess_over_time.R) | The northern excess over time and the causes that make it up, from outputs of scripts 1 and 2 and NOMIS counts for the other ages: in three-year moving periods from 1981–83 to 2023–25, for four age bands and each sex, every cause group of the 2018 paper as percentage points of the northern excess and as a share of the North–South gap, with intervals. Three charts, as SVG and PNG |
 | [9_inside_the_cause_groups.R](9_inside_the_cause_groups.R) | Inside the cause groups, from NOMIS counts for persons: ‘other causes’ in four age bands divided among eight further groups and what they leave unnamed; infant deaths within the gap under 25; the cancers and the respiratory disease behind the gap at 50–74 and at 75 and over; and the deaths that two cause groups share, which a stacked chart would count twice. Tables only |
+| [10_cause_groups_counted_once.R](10_cause_groups_counted_once.R) | The main figures, from the December 2026 ONS extract, in which 18 cause groups count each death once and add up to all causes in every year from 1981. The extract is checked cell by cell against every other source. For three-year moving periods and six longer periods, six age bands, each sex and persons, every cause group is given as percentage points of the northern excess and as a share of the North–South gap, with intervals; the northern excess within each cause group comes from the Poisson model of the 2026 paper. Four charts, as SVG and PNG |
 | [data/](data/) | The input files below |
 
 ## Data
@@ -29,6 +30,7 @@ It follows two papers:
 | File | Content | Source |
 |---|---|---|
 | `deathsnorthsouthlondon1981to2025.xlsx` | Deaths registered 1981–2025 by cause, region group (North, South, London), sex and five-year age group | Office for National Statistics, extract of November 2026, as supplied but saved without its password |
+| `deathsnorthsouthlondon1981to2025causegroups.xlsx` | Deaths registered 1981–2025 in 18 cause groups that do not overlap, with all causes and deaths with any mention of obesity, by region group (North, South, London), sex and five-year age group | Office for National Statistics, extract of December 2026. Not stored here: script 10 looks for it in `data/` under this name, saved without its password |
 | `deathsnorthsouthdivideengland1981to2016.xlsx` | Deaths registered 1981–2016 by cause, North and South, sex and five-year age group – the data behind the 2018 paper | Office for National Statistics, extract of 2017 |
 | `nomis_pop_nsl_1981_2025.csv` | Mid-year population estimates 1981–2025 by sex and 19 age groups (age codes 1–19 = under 1, 1–4, 5–9, then five-year groups to 85 and over) | ONS estimates from NOMIS table [NM_31_1](https://www.nomisweb.co.uk/datasets/pestnew), downloaded 14 November 2026; regions summed to North, South and London |
 | `nomis_deaths_2018_definitions_by_sex.csv` | Deaths registered 2013–2025 at ages 25–49 by area, sex, year and five-year age group, for 20 series on the 2018 paper’s definitions | NOMIS table [NM_161_1](https://www.nomisweb.co.uk/datasets/mortsa), 15 November 2026 |
@@ -39,13 +41,15 @@ It follows two papers:
 | `nomis_suicide_england_wales_2013_16.csv` | Suicides at ages 25–49 among residents of England and of Wales, by sex, 2013–2016 | NOMIS table NM_161_1, 15 November 2026 |
 | `nomis_browser_scripts/` | The JavaScript that pulled the NOMIS deaths files, one script for each pull, with the ICD-10 codes requested for each series. Each runs in a browser console on www.nomisweb.co.uk | |
 
-**‘South’ excludes London in the 2026 ONS file, the population file and the NOMIS files (area codes N, X and L).** The scripts build `South` (the rest of the South plus London, the definition used in the papers) and `SouthXL` (the South excluding London). In the 2017 ONS file ‘South’ includes London. The one exception is `nomis_deaths_2018_definitions_other_ages_by_sex.csv`, whose area `S` is the South including London.
+There are two ONS extracts of 2026. Below, ‘the 2026 extract’ is that of November, whose cause groups overlap; the December extract, whose cause groups count each death once, is named as such.
+
+**‘South’ excludes London in both 2026 ONS files, the population file and the NOMIS files (area codes N, X and L).** The scripts build `South` (the rest of the South plus London, the definition used in the papers) and `SouthXL` (the South excluding London). In the 2017 ONS file ‘South’ includes London. The one exception is `nomis_deaths_2018_definitions_other_ages_by_sex.csv`, whose area `S` is the South including London.
 
 Why NOMIS as well as the ONS extracts:
 
 - **Populations.** The extracts hold deaths only. The ONS mid-year estimates on NOMIS give London separately and reach 2025. Summed to North and South, they are identical in every cell to the populations in the 2026 paper’s dataset for 1981–2021. For 2022–2024 they are the revised estimates that ONS published after the paper’s data were assembled, so all-cause results for those years differ slightly from the paper’s.
 - **Deaths on the 2018 definitions.** The 2017 extract stops at 2016 and does not separate London, and the 2026 extract defines accidents, drug and alcohol deaths differently. NOMIS has every ICD-10 underlying cause from 2013. Script 8 takes those definitions to every age: from the 2017 extract to 2012 and from NOMIS from 2013.
-- **The split of ‘other causes’.** The extracts hold only the named causes. NOMIS has the split for ages 75 and over too, added for script 9.
+- **The split of ‘other causes’.** The 2017 and November 2026 extracts hold only the named causes. NOMIS has the split from 2013, and for ages 75 and over too, added for script 9. The December 2026 extract holds it for every year from 1981: script 10 uses that extract and checks it against the NOMIS counts.
 
 ## Running the code
 
@@ -62,9 +66,12 @@ source("6_pooled_cells_and_cohorts.R")         # about a minute; draws from an o
 source("7_life_expectancy.R")                  # about ten seconds; draws from an output of script 1
 source("8_excess_over_time.R")                 # about half a minute; reads outputs of scripts 1 and 2
 source("9_inside_the_cause_groups.R")          # a few seconds
+source("10_cause_groups_counted_once.R")       # about three minutes; needs the December 2026 extract; compares its results with those of script 8 if that has been run
 ```
 
-Each script writes CSV files to `output/`, which it creates, and prints its checks and a short summary. Script 4 writes its two charts there as SVG and PNG, with the numbers plotted and the captions as text. Scripts 5 to 8 do the same for their plots, in `output/contours/`, `output/pooled/`, `output/life_expectancy/` and `output/excess_over_time/`. Script 9 writes tables only, to `output/inside_the_cause_groups/`. The header of each script lists its outputs and its methods. Outputs are not stored here.
+Each script writes CSV files to `output/`, which it creates, and prints its checks and a short summary. Script 4 writes its two charts there as SVG and PNG, with the numbers plotted and the captions as text. Scripts 5 to 8 do the same for their plots, in `output/contours/`, `output/pooled/`, `output/life_expectancy/` and `output/excess_over_time/`. Script 9 writes tables only, to `output/inside_the_cause_groups/`. Script 10 writes its tables, its four charts and their captions to `output/cause_groups/`. The header of each script lists its outputs and its methods. Outputs are not stored here.
+
+The caption files of scripts 4 to 8 number their figures 1 to 11, in the order in which the scripts draw them. Those numbers label the outputs; they are not the figure numbers of a paper. The captions of script 10 carry no numbers.
 
 ## Methods in brief
 
@@ -77,6 +84,7 @@ Each script writes CSV files to `output/`, which it creates, and prints its chec
 - **Age–period–cohort models** (script 6) are fitted to the North:South rate ratio in cells of five-year age group by five-year period. Given the deaths in a cell, the number in the North is binomial, so a logistic model with the log ratio of person-years as offset models the log rate ratio directly. Overdispersion is allowed for. A steady trend cannot be divided between period and cohort: it is given to cohort, and the tests of period and of cohort are tests of curvature.
 - **Life expectancy** (script 7) is period life expectancy at birth from abridged life tables with 19 age groups, the last one open at 85. The gap between South and North is divided among the age groups by Arriaga’s method. His formula treats its two populations differently, so the answer depends a little on which is taken first: the contribution of an age group is the mean of the two answers, and both are in the output. Within an age group the contribution is shared among causes in proportion to their part of the difference in death rates, on the cause groups of the 2026 extract. Intervals for life expectancy and the gap are Chiang’s; those for the contributions come from 2,000 simulated sets of deaths.
 - **The northern excess over time** (script 8) is the gap in directly standardised rates as a percentage of the South’s rate from all causes, in three-year moving periods and four age bands. Each cause group contributes its own gap: in percentage points, which add up to the excess, and as a share of the gap, which add up to 100. A cause with a lower rate in the North contributes a negative amount. Shares are not drawn where the causes that narrow the gap offset more than a quarter of it. Intervals come from 10,000 simulated sets of deaths.
+- **The main figures** (script 10) apply the method of script 8 to the 18 cause groups of the December 2026 extract, in three-year moving periods and six longer periods, for six age bands, each sex and persons. The charts draw respiratory disease, dementia and HIV as bands of their own and the smaller groups together as other causes; the output files give every group singly. Shares of the gap are drawn for 2023–25 only, when little of the gap is offset by causes that narrow it; over time the charts use percentage points. The northern excess drawn over time comes from standardised rates, because that form divides among causes. The northern excess within each cause group comes from the Poisson model of the 2026 paper (deaths on area and five-year age group, and sex for persons, with log population as offset). The script compares the two for all causes in every period and stops if they differ by three percentage points or more. It also recomputes the division among causes with three other sets of age weights in place of the European Standard Population – the person-years of the North (which gives observed minus expected deaths, the indirect form of standardisation), of the South, and of both together – and writes the results side by side.
 - **Inside the cause groups** (script 9): the gap in one group of causes as a share of the gap it is part of, within an age band, for persons, from pooled NOMIS counts. Intervals come from the same kind of simulation.
 - Deaths are counted by year of registration.
 
@@ -110,7 +118,7 @@ Script 2 uses the groups of the 2017 extract, as in the 2018 paper:
 | `CANCER` | Cancer | C00–C97 |
 | `OTHER18` | Other causes (from 1993) | All causes minus the seven groups above |
 
-Here only two codes are counted twice: I42.6 (alcohol-related and cardiovascular) and Y15 (alcohol-related and suicide). The memo series `OVL` holds them. The parts of ‘other’ – respiratory, digestive, mental and neurological, COVID-19 and the rest – are available from 2013 only.
+Here only two codes are counted twice: I42.6 (alcohol-related and cardiovascular) and Y15 (alcohol-related and suicide). The memo series `OVL` holds them. The parts of ‘other’ – respiratory, digestive, mental and neurological, COVID-19 and the rest – are available from these sources from 2013 only.
 
 Script 8 uses the groups of script 2 at every age. Suicide follows the ONS definition (intentional self-harm from age 10, undetermined intent from age 15), and drug-related deaths are a group of their own from 1993; before then they are within other causes. Script 9 measures how many deaths two groups share on each set of definitions.
 
@@ -118,14 +126,42 @@ Script 9 lists the eight further groups into which it divides ‘other causes’
 
 Script 3 lists its 21 categories and five groups, with their codes, at the top of the script and in the `description` column of its output.
 
+Script 10 uses the 18 groups of the December 2026 extract (ICD-10 shown; the ICD-9 codes for 1981–2000 are in the workbook’s ‘Definitions’ sheet):
+
+| Cause group | ICD-10 codes |
+|---|---|
+| Drug-related | F11–F16, F18–F19, X40–X44, X85 |
+| Alcohol-related | F10, G31.2, G62.1, I42.6, K29.2, K70, K73, K74 (excluding K74.3–K74.5), K86.0, X45 |
+| Suicide | X60–X84, Y10–Y34, on the ONS definition: intentional self-harm from age 10, undetermined intent from age 15 |
+| Accidents | V01–X59 excluding X40–X45 |
+| Cardiovascular | I00–I99 excluding I42.6 |
+| Diabetes | E10–E14 |
+| Breast cancer | C50 |
+| Other cancers | C00–C97 excluding C50 |
+| Respiratory | J00–J99 |
+| Digestive | K00–K93 excluding the alcohol codes |
+| Dementia and Alzheimer’s disease | F01, F03, G30 |
+| Other mental, behavioural and neurological | F00–F99 and G00–G99 excluding dementia and the alcohol and drug codes |
+| Genitourinary | N00–N99 |
+| Symptoms, signs and ill-defined causes | R00–R99 |
+| Other external causes | X86–Y09, Y35–Y36, Y40–Y89, U50.9, and Y33.9 in 2001–2006 |
+| COVID-19 | The ONS codes for deaths due to COVID-19 |
+| HIV | B20–B24 |
+| All other causes | Everything else. It holds deaths under 28 days, which carry no underlying cause, and deaths of undetermined intent below age 15 |
+
+Each death is in one group. Accidental poisoning by drugs or alcohol is with drug-related or alcohol-related deaths, and poisoning that is intentional or of undetermined intent is with suicide. The named groups follow the 2018 paper, except that the two codes it counted twice are counted once: I42.6 with alcohol-related deaths and Y15 with suicide. The workbook also holds deaths with any mention of obesity, which overlap the groups and are not used.
+
 ## Points to note about the data
 
 1. **Drug poisoning before 1993.** The 2026 extract holds zeros for 1981–1992, when the series was not supplied. Script 1 treats them as missing.
-2. **Suicide in the 2017 extract.** At ages 25–49 for 1981–2014 the 2017 extract has 44,890 suicides in the South, against 39,466 in the 2026 extract (13.7% more). The North has 38,917 in both, and 2015–16 are identical in both areas. In 2013 and 2014 the surplus is 206 and 140 deaths, close to the 194 and 119 suicides among residents of Wales in NOMIS. This has not yet been confirmed with ONS. Script 2 therefore takes suicide for 1981–2012 from the 2026 extract and writes the comparison to `like_for_like_suicide_*.csv`.
-3. **Alcohol-related deaths, 1981–2000.** The 2026 extract has 62,926, against 65,154 in the 2017 extract (3.4% fewer; 7.1% fewer at ages 25–49). The reason is not yet known. Script 2 uses the 2017 extract for those years; script 1 uses the 2026 extract.
+2. **Suicide in the 2017 extract.** At ages 25–49 for 1981–2014 the 2017 extract has 44,890 suicides in the South, against 39,466 in the 2026 extract (13.7% more). The North has 38,917 in both, and 2015–16 are identical in both areas. In 2013 and 2014 the surplus is 206 and 140 deaths, close to the 194 and 119 suicides among residents of Wales in NOMIS. This has not yet been confirmed with ONS. Script 2 therefore takes suicide for 1981–2012 from the 2026 extract and writes the comparison to `like_for_like_suicide_*.csv`. The December 2026 extract holds the same suicides as the November extract in every cell.
+3. **Alcohol-related deaths, 1981–2000.** The 2026 extract has 62,926, against 65,154 in the 2017 extract (3.4% fewer; 7.1% fewer at ages 25–49). The reason is not yet known. Script 2 uses the 2017 extract for those years; script 1 uses the 2026 extract. The December 2026 extract has 65,134, within 20 deaths of the 2017 extract, and script 10 uses it.
 4. **NOMIS against the extracts.** Where they cover the same deaths they agree exactly or to within a few deaths; `like_for_like_validation.csv` gives every comparison.
 5. **Suicide below age 10** is not in the 2026 extract and is set to zero.
-6. **Deaths under 28 days** carry no underlying cause in the NOMIS table, so they fall within ‘other causes’. Scripts 8 and 9 show them separately.
+6. **Deaths under 28 days** carry no underlying cause in the NOMIS table, so they fall within ‘other causes’. Scripts 8 and 9 show them separately. In the December 2026 extract they are within ‘all other causes’, and the extract does not divide deaths in the first year of life.
+7. **The December 2026 extract against the other sources.** Its 18 groups add up to all causes in every area, sex, age group and year. All causes, suicide and diabetes are identical to the November extract in every cell. Where definitions coincide, it is within three deaths in any cell of the 2017 extract (1981–2016) and within one death in any cell of the NOMIS counts by year (2013–2025). Where definitions differ, the difference has the sign that the codes imply. `source_checks.csv`, written by script 10, gives every comparison. No second source covers the division of ‘other causes’ before 2013.
+8. **London at ages 85 and over.** In counts pooled over several years, the December 2026 extract has a few more deaths at ages 85 and over in London than NOMIS has, and as many fewer in the rest of the South: up to 19 in a cell. The totals for the South agree to within two deaths.
+9. **Changes in coding.** Causes are coded to ICD-9 to 2000 and to ICD-10 from 2001, and ONS changed how it selects the underlying cause in 1984, 1993, 2011 and 2014. These changes moved deaths between cause groups, most of all between respiratory disease, dementia and cardiovascular disease at older ages. They apply to North and South alike, but the trend in a single group across those years needs care.
 
 ## How the code was checked
 
@@ -137,6 +173,7 @@ Script 3 lists its 21 categories and five groups, with their codes, at the top o
 - Script 7 checks, as it runs, that its contributions add up to the gap, that Arriaga’s formula gives the same answer as replacing the death rates one age group at a time, and that the simulated interval for the gap agrees with Chiang’s. Life expectancy for England in 2021–23 comes to 79.2 years for men and 83.1 for women, against 79.1 and 83.0 in the ONS national life tables, which use single years of age. Its estimates were recomputed with separately written code and agree to the last decimal place written. The mean of Arriaga’s two answers was compared with a decomposition by continuous change (in the manner of Horiuchi, Wilmoth and Pletcher, 2008), which does not depend on which population is taken first: the age bands’ shares of the gap agree to within 0.1 percentage points, where the two answers themselves differ by up to 2.4.
 - Script 8 compares its sources of deaths cell by cell wherever two of them cover the same deaths, and checks that its points add up to the excess and its shares to 100. Every estimate was reproduced by a separate calculation written in Python from the same inputs; the simulated intervals agree within simulation error.
 - Script 9 checks that its categories add up to all causes in every age group, area and period. Its counts for ages 75 and over equal the sums over sex and year of the counts used by script 8, for all causes, cardiovascular disease, diabetes, cancer and suicide. Its estimates were reproduced by a separate calculation in Python.
+- Script 10 checks, as it runs, that the 18 groups add up to all causes in every cell; compares the extract cell by cell with the other sources, and stops if causes defined alike differ by more than a few deaths or a difference in definition has the wrong sign; and checks that its points add up to the excess and its shares to 100 however the groups are put together. Every estimate was reproduced by a separate calculation written in Python from the same inputs: the rates, points and shares agree to the last decimal place written, the simulated intervals agree within simulation error (a median difference of 1% of an interval’s width between two sets of 10,000 simulations), and the Poisson models were refitted by iteratively reweighted least squares. The points under the other sets of age weights were reproduced in the same way, and the numbers written on the last chart were read back from the SVG file and compared with the table.
 
 ## Licence and attribution
 

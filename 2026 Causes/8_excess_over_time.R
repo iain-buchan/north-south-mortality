@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 8 of 9: the northern excess over time and the causes that make it up, by age band and sex
+# Script 8 of 10: the northern excess over time and the causes that make it up, by age band and sex
 #
 # Iain Buchan, 19 Nov 2026. Exploratory work in progress; not peer reviewed.
 #
