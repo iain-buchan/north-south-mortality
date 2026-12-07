@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 10 of 10: the northern excess on cause groups that count each death once, from one source, and the main figures
+# Script 10 of 15: the northern excess on cause groups that count each death once, from one source, and the main figures
 #
 # Iain Buchan, 3 Dec 2026. Exploratory work in progress; not peer reviewed.
 #
@@ -41,7 +41,9 @@
 #      counts, wherever two sources cover the same deaths, and writes the comparison out. Where a
 #      definition differs, the difference must have the sign that the definitions imply.
 #   3  Pools deaths and populations over three-year moving periods, 1981-83 to 2023-25, and over the six
-#      longer periods of script 4, in six age bands (0-24, 25-49, 50-74, 75 and over, under 75, all ages).
+#      longer periods of script 4, in eight age bands: 0-24, 25-49, 50-74, 75 and over, under 75, all ages,
+#      25-44 (the ages of the 2018 paper) and 1-24 (which leaves out deaths in the first year of life,
+#      whose causes are poorly certified).
 #   4  For each period, age band and cause group takes the directly standardised death rates (2013
 #      European Standard Population within the band), their gap (North minus South) and their ratio, and
 #      expresses the gap in two ways, as script 8 does:
@@ -145,7 +147,8 @@ long_periods <- list("1981-90" = 1981:1990, "1991-2000" = 1991:2000, "2001-10" =
 ages  <- c("<1", "01-04", "05-09", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49",
            "50-54", "55-59", "60-64", "65-69", "70-74", "75-79", "80-84", "85+")
 esp   <- c(1000, 4000, 5500, 5500, 5500, 6000, 6000, 6500, 7000, 7000, 7000, 7000, 6500, 6000, 5500, 5000, 4000, 2500, 2500)      # 2013 European Standard Population
-bands <- list("0-24" = 1:6, "25-49" = 7:11, "50-74" = 12:16, "75+" = 17:19, "<75" = 1:16, "All ages" = 1:19)
+bands <- list("0-24" = 1:6, "25-49" = 7:11, "50-74" = 12:16, "75+" = 17:19, "<75" = 1:16, "All ages" = 1:19,
+              "25-44" = 7:10, "1-24" = 2:6)              # 25-44: the ages of the 2018 paper; 1-24 leaves out the first year of life
 four_bands <- names(bands)[1:4]
 age_cols <- setNames(ages, c("a00", "a01_04", "a05_09", "a10_14", "a15_19", "a20_24", "a25_29", "a30_34", "a35_39", "a40_44", "a45_49",
                              "a50_54", "a55_59", "a60_64", "a65_69", "a70_74", "a75_79", "a80_84", "a85plus"))      # as named in the NOMIS files
@@ -383,7 +386,12 @@ model_excess <- function(dl, pl, idx) {                   # dl, pl: for each sex
   if (length(unique(x$sex)) > 1) f <- paste(f, "+ sex")
   m <- glm(as.formula(f), family = poisson, offset = log(pop), data = x, control = glm.control(epsilon = 1e-10, maxit = 100))
   stopifnot(m$converged)
-  b <- coef(m)[["north"]]; se <- sqrt(vcov(m)["north", "north"])
+  # glm() stops when the deviance has settled, which leaves the last digits of an estimate from very few deaths unsettled. Three
+  # further steps of the same iteration make the estimate and its standard error exact to rounding (as in scripts 1 and 11).
+  X <- model.matrix(m); k <- ncol(X); b <- coef(m); off <- log(x$pop)
+  for (i in 1:3) { eta <- drop(X %*% b); mu <- exp(eta + off); wf <- lm.wfit(X, eta + (x$deaths - mu) / mu, mu); b <- wf$coefficients }
+  stopifnot(wf$rank == k, all(wf$qr$pivot == seq_len(k)))
+  j <- match("north", colnames(X)); se <- sqrt(chol2inv(wf$qr$qr[seq_len(k), seq_len(k), drop = FALSE])[j, j]); b <- b[[j]]
   100 * (exp(c(b, b - z975 * se, b + z975 * se)) - 1)
 }
 analyse <- function(yrs, period, mid_year, model_for) {   # model_for: the series whose Poisson model is fitted
