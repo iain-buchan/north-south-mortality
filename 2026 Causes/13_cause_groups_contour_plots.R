@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 13 of 15: contour plots on the cause groups that count each death once - the northern excess in every
+# Script 13 of 16: contour plots on the cause groups that count each death once - the northern excess in every
 #                 year and five-year age group, for all causes and ten cause bands, for persons, men and women
 #
 # Iain Buchan, 3 Dec 2026. Exploratory work in progress; not peer reviewed.

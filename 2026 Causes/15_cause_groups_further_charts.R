@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 15 of 15: four further charts on the cause groups that count each death once - death rates by area
+# Script 15 of 16: four further charts on the cause groups that count each death once - death rates by area
 #                 at ages 25-49, the birth cohorts of script 14 with suicide added, rate ratios at ages 25-49
 #                 and 50-74, and the life expectancy gap from each of the 18 cause groups
 #

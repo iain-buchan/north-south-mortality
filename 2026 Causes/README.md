@@ -28,6 +28,7 @@ It follows two papers:
 | [13_cause_groups_contour_plots.R](13_cause_groups_contour_plots.R) | Script 5 on the 18 cause groups: contour plots of the percentage northern excess in every year and five-year age group, 1981–2025, for all causes and ten cause bands, and for persons, men and women, each drawn in the two versions of script 5 |
 | [14_cause_groups_pooled_cells_and_cohorts.R](14_cause_groups_pooled_cells_and_cohorts.R) | Script 6 on the 18 cause groups: the northern excess in five-year age groups and five-year periods, with exact intervals; death rates by age band and period for the North, the South, the South excluding London, and London; and age–period–cohort models of the North:South rate ratio for drug-related and alcohol-related deaths. Three charts, as SVG and PNG |
 | [15_cause_groups_further_charts.R](15_cause_groups_further_charts.R) | Four further charts on the 18 cause groups, each drawn from tables written by scripts 11 and 12 or by its own first step: death rates at ages 25–49 in the North, the South outside London, and London, by year, for all causes and five cause bands; the age–period–cohort models of script 14 with suicide added, and their cohort effects; the North:South rate ratio at ages 25–49 and 50–74 in three-year moving periods for drug-related causes, alcohol-related causes and suicide; and the life expectancy gap of 2023–25 from each of the 18 groups, with the eight groups drawn together elsewhere as ‘other causes’ set out. As SVG and PNG |
+| [16_slide_charts.R](16_slide_charts.R) | Six of the main charts drawn again for slides, each at the size it takes on a 16:9 slide and with no text smaller than 18 points, from tables written by scripts 10, 11 and 15: the northern excess at ages 25–49 by three-year period; death rates at ages 25–49 in the North, the South outside London, and London; the share of the North–South gap at ages 25–49 from each cause in 1981–90 and 2023–25; the cohort effects of script 15; the North:South rate ratio at ages 25–49 for cardiovascular disease; and the rate ratios at ages 25–49 and 50–74 for drug-related causes, alcohol-related causes and suicide. As SVG and PNG |
 | [data/](data/) | The input files below |
 
 ## Data
@@ -77,11 +78,12 @@ source("12_cause_groups_life_expectancy.R")               # about half a minute;
 source("13_cause_groups_contour_plots.R")                 # about a minute and a half; reads an output of script 11
 source("14_cause_groups_pooled_cells_and_cohorts.R")      # about a minute; reads two outputs of script 11
 source("15_cause_groups_further_charts.R")                # a few seconds; reads outputs of scripts 11 and 12, and compares its cohort models with those of script 14 if that has been run
+source("16_slide_charts.R")                               # a few seconds; reads outputs of scripts 10, 11 and 15
 ```
 
-Each script writes CSV files to `output/`, which it creates, and prints its checks and a short summary. Script 4 writes its two charts there as SVG and PNG, with the numbers plotted and the captions as text. Scripts 5 to 8 do the same for their plots, in `output/contours/`, `output/pooled/`, `output/life_expectancy/` and `output/excess_over_time/`. Script 9 writes tables only, to `output/inside_the_cause_groups/`. Script 10 writes its tables, its four charts and their captions to `output/cause_groups/`. Scripts 11 to 14 write to `output/cause_groups_rates/`, `output/cause_groups_life_expectancy/`, `output/cause_groups_contours/` and `output/cause_groups_pooled/`, and script 15 writes its two tables, four charts and their captions to `output/cause_groups_further_charts/`. The header of each script lists its outputs and its methods. Outputs are not stored here.
+Each script writes CSV files to `output/`, which it creates, and prints its checks and a short summary. Script 4 writes its two charts there as SVG and PNG, with the numbers plotted and the captions as text. Scripts 5 to 8 do the same for their plots, in `output/contours/`, `output/pooled/`, `output/life_expectancy/` and `output/excess_over_time/`. Script 9 writes tables only, to `output/inside_the_cause_groups/`. Script 10 writes its tables, its four charts and their captions to `output/cause_groups/`. Scripts 11 to 14 write to `output/cause_groups_rates/`, `output/cause_groups_life_expectancy/`, `output/cause_groups_contours/` and `output/cause_groups_pooled/`, and script 15 writes its two tables, four charts and their captions to `output/cause_groups_further_charts/`. Script 16 writes six charts sized for slides, with notes on what each shows, to `output/slide_charts/`. The header of each script lists its outputs and its methods. Outputs are not stored here.
 
-The caption files of scripts 4 to 8 number their figures 1 to 11, in the order in which the scripts draw them. Those numbers label the outputs; they are not the figure numbers of a paper. The captions of scripts 10 to 15 carry no numbers.
+The caption files of scripts 4 to 8 number their figures 1 to 11, in the order in which the scripts draw them. Those numbers label the outputs; they are not the figure numbers of a paper. The captions of scripts 10 to 15 and the notes of script 16 carry no figure numbers.
 
 ## Methods in brief
 
@@ -137,7 +139,7 @@ Script 9 lists the eight further groups into which it divides ‘other causes’
 
 Script 3 lists its 21 categories and five groups, with their codes, at the top of the script and in the `description` column of its output.
 
-Scripts 10 to 15 use the 18 groups of the December 2026 extract (ICD-10 shown; the ICD-9 codes for 1981–2000 are in the workbook’s ‘Definitions’ sheet):
+Scripts 10 to 16 use the 18 groups of the December 2026 extract (ICD-10 shown; the ICD-9 codes for 1981–2000 are in the workbook’s ‘Definitions’ sheet):
 
 | Cause group | ICD-10 codes |
 |---|---|
@@ -190,6 +192,7 @@ Each death is in one group. Accidental poisoning by drugs or alcohol is with dru
 - Script 13: every cell’s rate ratio, excess and exact test, the colour-scale tops and the summary table were recomputed in Python and agree. Each of the 33 plots of its second version was then read back from its SVG file: the number of cells drawn in each colour, the number of dots and the legend are those that the recomputed cells call for. Changing from ggplot2’s contour layer to contours worked out on the full grid left the shapes drawn unchanged, because no plot had cells to join across an empty year or age group.
 - Script 14 checks its Poisson estimates against those of script 11 wherever the two give the same quantity. Its Lexis cells with their exact intervals and tests, its standardised rates, its Poisson estimates, and the deviances, dispersion, F tests and effects of its age–period–cohort models were recomputed in Python, the models with a different basis for the period curvature, and agree to the last decimal place written.
 - Script 15 checks, as it runs, that its tables for drug-related and alcohol-related deaths equal those of script 14. Its models for suicide were recomputed in Python and agree to the last decimal place written. The numbers drawn in each chart were read back from the plot and equal the tables they come from. Run in a folder that held only the tables it reads, it wrote the same files.
+- Script 16 checks, as it runs, that each table it reads has the rows it expects, with no missing values and every estimate inside its interval, and that the nine shares of its third chart add up to 100. Run in a folder that held only the outputs of scripts 10, 11 and 15, it drew its six charts with no text smaller than 18 points.
 
 ## Licence and attribution
 

@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 10 of 15: the northern excess on cause groups that count each death once, from one source, and the main figures
+# Script 10 of 16: the northern excess on cause groups that count each death once, from one source, and the main figures
 #
 # Iain Buchan, 3 Dec 2026. Exploratory work in progress; not peer reviewed.
 #

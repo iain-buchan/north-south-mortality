@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 12 of 15: life expectancy on the cause groups that count each death once - the gap in life expectancy
+# Script 12 of 16: life expectancy on the cause groups that count each death once - the gap in life expectancy
 #                 at birth between North and South, and the ages and cause groups that make it up
 #
 # Iain Buchan, 3 Dec 2026. Exploratory work in progress; not peer reviewed.

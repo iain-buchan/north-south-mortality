@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 11 of 15: death rates, rate ratios and excess deaths on the cause groups that count each death once,
+# Script 11 of 16: death rates, rate ratios and excess deaths on the cause groups that count each death once,
 #                 for ages 25-44 and each five-year age group as well as the wider bands, with London apart
 #
 # Iain Buchan, 3 Dec 2026. Exploratory work in progress; not peer reviewed.

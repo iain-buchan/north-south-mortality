@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 9 of 15: inside the cause groups - what 'other causes' hold at each age, infant deaths,
+# Script 9 of 16: inside the cause groups - what 'other causes' hold at each age, infant deaths,
 #                the cancers behind the cancer gap, and the deaths that two cause groups share
 #
 # Iain Buchan, 20 Nov 2026. Exploratory work in progress; not peer reviewed.
