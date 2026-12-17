@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 19 of 19: six charts of the regions and of year of occurrence drawn for slides, each at the
+# Script 19 of 19: seven charts of the regions and of year of occurrence drawn for slides, each at the
 #                 size it takes on a 16:9 slide, with no text smaller than 18 points
 #
 # Iain Buchan, 17 Dec 2026. Exploratory work in progress; not peer reviewed.
@@ -11,7 +11,7 @@
 #   results at the size they are shown on a 16:9 slide (13.33 x 7.5 inches), in the style of script 16.
 #
 # What it does
-#   Draws six charts from tables written by scripts 17 and 18; no model is fitted here.
+#   Draws seven charts from tables written by scripts 17 and 18; no model is fitted here.
 #   j  the excess of each northern region over the South at ages 25-49, all causes, in three-year
 #      moving periods, with the North as a whole for comparison
 #   k  excess deaths a year at ages 25-49 in each northern region, 1991-2000 and 2023-25
@@ -23,16 +23,25 @@
 #   o  deaths at ages 25-49 that had occurred but were not yet registered at the end of each year,
 #      in days of deaths: all causes, drug-related deaths and suicide, in the North, the South
 #      outside London, and London
+#   p  death rates at ages 25-49 in the nine regions, all causes, in 1981-90 and 2023-25, as two maps
+#      on one colour scale of five classes, with the rate printed on each region as a whole number
 #   Persons, except in chart l. The South includes London, except in chart o. The excess of charts j
 #   and n is 100 x (rate ratio - 1), with the rate ratio from the Poisson model of the 2026 paper;
 #   in chart l, as in scripts 10 and 18, each band is the gap in directly standardised death rates
 #   from one cause as a percentage of the South's all-cause rate. Excess deaths are those of script
 #   18, observed minus expected at the South's rates in each age group and sex; chart k divides the
-#   total of each period, and its 95% limits, by the number of years in the period.
+#   total of each period, and its 95% limits, by the number of years in the period. The maps of
+#   chart p are drawn from the outlines of the regions published by ONS; each rate is printed
+#   where its region has most room for it, and London's beside the map.
 #
 # Inputs
 #   output/regions              by_region_moving.csv, by_region_periods.csv and rates_by_region.csv, written by script 18
 #   output/year_of_occurrence   model_excess_by_year_and_basis.csv and registered_and_occurred_by_year.csv, written by script 17
+#   data/ons_region_boundaries_december_2025_buc.csv   the outlines of the nine regions: 'Regions (December 2025)
+#       Boundaries EN BUC' of the ONS Open Geography Portal, generalised to 500 m and clipped to the coastline,
+#       in metres on the British National Grid; pulled by data/ons_region_boundaries_browser.js on 17 December 2026.
+#       Source: Office for National Statistics licensed under the Open Government Licence v.3.0.
+#       Contains OS data (c) Crown copyright and database right 2026.
 #
 # Outputs (written to ./output/slide_charts, beside the charts of script 16), each chart as .svg and .png
 #   slide_excess_by_region_ages_25-49                          12.33 x 3.95 inches
@@ -41,11 +50,13 @@
 #   slide_death_rates_by_region_ages_25-49                     12.33 x 5.35
 #   slide_excess_by_registration_and_occurrence_ages_25-49     7.55 x 5.35
 #   slide_registration_backlog_ages_25-49                      12.33 x 3.95
+#   slide_death_rates_by_region_maps_ages_25-49                12.33 x 5.35
 #   slide_chart_notes_regions_and_occurrence.txt               what each chart shows, as text to set beside it
-#   The charts carry no title, caption or estimate, so that these can be set as text on the slide.
+#   The charts carry no title or caption, so that these can be set as text on the slide, and no estimate
+#   except the rates printed on the maps.
 #
 # Needs: dplyr, readr, ggplot2 (3.4.0 or later), svglite (installed automatically if absent).
-# A few seconds.
+# About ten seconds.
 # =====================================================================
 
 pkgs <- c("dplyr", "readr", "ggplot2", "svglite")
@@ -59,6 +70,7 @@ if (!isTRUE(l10n_info()[["UTF-8"]]))                     # the minus signs and d
 # ---- configuration ---------------------------------------------------
 dir17    <- file.path("output", "year_of_occurrence")                # written by script 17
 dir18    <- file.path("output", "regions")                           # written by script 18
+boundaries <- file.path("data", "ons_region_boundaries_december_2025_buc.csv")      # the outlines of the nine regions, from ONS
 outdir   <- file.path("output", "slide_charts")
 fig_font <- "Arial"
 pt       <- 18                                           # the smallest text on any chart, in points, at the size it is shown
@@ -70,12 +82,13 @@ south_regions <- c("East of England", "South East", "South West", "London")
 area_cols <- c("North" = "#EB6834", "South outside London" = "#2A78D6", "London" = "#1BAF7A")       # colours as in scripts 15 and 16
 ink <- "#0B0B0B"; ink2 <- "#52514E"; hair <- "#E1E0D9"; shade <- "#F0EFEC"; ref_col <- "#C3C2B7"
 excess_col <- "#EB6834"; occ_col <- "#6250D6"                                                      # the North, and year of occurrence as in script 17
-minus <- intToUtf8(8722); dash <- intToUtf8(8211); apos <- intToUtf8(8217)
+minus <- intToUtf8(8722); dash <- intToUtf8(8211); apos <- intToUtf8(8217); copyright <- intToUtf8(169)
 period_cols <- setNames(c("#1F2F46", "#B9C3CF"), paste0(c("2023", "1991"), dash, c("25", "2000")))    # dark for now, light for then, as in script 16
 
 inputs <- c(file.path(dir18, c("by_region_moving.csv", "by_region_periods.csv", "rates_by_region.csv")),
             file.path(dir17, c("model_excess_by_year_and_basis.csv", "registered_and_occurred_by_year.csv")))
 for (f in inputs) if (!file.exists(f)) stop("Run scripts 17 and 18 first: ", f, " is missing.")
+if (!file.exists(boundaries)) stop(boundaries, " is missing.")
 dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 
 # ---- fonts and files, as in script 16 ----------------------------------------------------------------
@@ -292,6 +305,83 @@ po <- ggplot(xo, aes(year, backlog_days, colour = area, shape = area)) +
   theme(panel.grid.major.x = element_blank(), panel.spacing = unit(1.4, "cm")) + guides(colour = guide_legend(nrow = 1))
 save_fig(po, "slide_registration_backlog_ages_25-49", wide)
 
+# ---- p. death rates at ages 25-49 in the nine regions, 1981-90 and 2023-25, as two maps -------------------------------
+# One colour scale for both maps, in five classes of 20 deaths per 100,000; the rate is printed on each region as a
+# whole number, and the regions are named beside the first map. The outlines are those of the ONS Open Geography
+# Portal (data/ons_region_boundaries_december_2025_buc.csv), in kilometres on the British National Grid.
+ons_km2 <- c("North East" = 8597.12, "North West" = 14163.96, "Yorkshire and The Humber" = 15419.34, "East Midlands" = 15659.18, "West Midlands" = 13001.65,
+             "East of England" = 19128.73, "London" = 1578.60, "South East" = 19096.00, "South West" = 23833.61)      # the area that ONS records for each region, km2
+bd <- read_csv(boundaries, col_types = "cciiidd") %>% arrange(code, part, ring, point)
+shoelace <- function(x, y) abs(sum(x[-length(x)] * y[-1] - x[-1] * y[-length(y)])) / 2
+rings <- bd %>% group_by(region, part, ring) %>%
+  summarise(closed = easting[1] == easting[n()] && northing[1] == northing[n()], km2 = shoelace(easting, northing) / 1e6, .groups = "drop")
+stopifnot(setequal(bd$region, names(ons_km2)), all(bd$ring == 1), all(rings$closed),                      # nine regions, no holes, every ring closed,
+          all(abs(tapply(rings$km2, rings$region, sum)[names(ons_km2)] - ons_km2) < 0.05))                # and the area of each region as ONS records it
+
+# Where each rate is printed: in the region's largest part, at the middle of the largest box of the shape of the printed
+# number (2.3 times as wide as it is tall) that holds no point of the outline. The outline is first filled in with a point
+# at least every kilometre, and the middle is looked for on a grid of 2 km from north to south.
+inside_ring <- function(px, py, x, y) {                  # even-odd rule
+  hit <- rep(FALSE, length(px))
+  for (i in seq_len(length(x) - 1)) hit <- xor(hit, ((y[i] > py) != (y[i + 1] > py)) & (px < (x[i + 1] - x[i]) * (py - y[i]) / (y[i + 1] - y[i]) + x[i]))
+  hit
+}
+filled_in <- function(x, y, every = 1000) {              # the ring with points added along each side, so that none is more than 'every' metres from the next
+  n <- pmax(1, ceiling(sqrt(diff(x)^2 + diff(y)^2) / every))
+  k <- rep(seq_along(n), n); f <- (sequence(n) - 1) / n[k]
+  data.frame(x = x[k] + f * (x[k + 1] - x[k]), y = y[k] + f * (y[k + 1] - y[k]))
+}
+wide <- 2.3                                              # a three-figure number in bold is about 2.3 times as wide as it is tall; at the size of this chart it is about 54 km by 23 km
+largest <- rings %>% group_by(region) %>% slice_max(km2, n = 1, with_ties = FALSE) %>% select(region, part)
+centre  <- bd %>% inner_join(largest, by = c("region", "part")) %>% group_by(region) %>%
+  group_modify(function(d, ...) {
+    g <- expand.grid(px = seq(min(d$easting), max(d$easting), by = 2000), py = seq(min(d$northing), max(d$northing), by = 2000))
+    g <- g[inside_ring(g$px, g$py, d$easting, d$northing), ]
+    o <- filled_in(d$easting, d$northing)
+    half <- rep(Inf, nrow(g))                            # half the height of the largest such box around each grid point
+    for (i in seq_len(nrow(o))) half <- pmin(half, pmax(abs(g$px - o$x[i]) / wide, abs(g$py - o$y[i])))
+    data.frame(cx = g$px[which.max(half)] / 1000, cy = g$py[which.max(half)] / 1000, half_height_km = max(half) / 1000)
+  }) %>% ungroup()
+stopifnot(nrow(centre) == 9, all(centre$half_height_km[centre$region != "London"] > 13))      # room for a number 26 km tall and 60 km wide in every region but London
+
+map_periods <- c("1981-90", "2023-25"); apart_km <- 640                           # the second map is drawn 640 km to the east of the first
+breaks <- seq(80, 180, 20); class_words <- paste0(head(breaks, -1), dash, breaks[-1] - 1)
+class_cols <- setNames(c("#D5DDE8", "#A9B8CB", "#7B90AC", "#4C6386", "#1F2F46"), class_words)      # one hue, light to dark
+xp <- read_csv(file.path(dir18, "rates_by_region.csv"), show_col_types = FALSE) %>%
+  filter(cause == "All causes", sex == "persons", ages == "25-49", period %in% map_periods, area %in% names(ons_km2)) %>%
+  transmute(region = area, period, rate, east = apart_km * (match(period, map_periods) - 1),
+            class = cut(rate, breaks, labels = class_words, right = FALSE), shown = round(rate),
+            ink_on = ifelse(as.integer(class) >= 4, "#FFFFFF", ink)) %>%
+  left_join(centre, by = "region")
+stopifnot(nrow(xp) == 18, !anyNA(xp$rate), !anyNA(xp$class), !anyNA(xp$cx),
+          all(cut(xp$shown, breaks, labels = class_words, right = FALSE) == xp$class))                 # the number printed lies in the class drawn
+shapes <- bind_rows(lapply(map_periods, function(p) bd %>% mutate(period = p))) %>% left_join(xp %>% select(region, period, east, class), by = c("region", "period")) %>%
+  mutate(x = easting / 1000 + east, y = northing / 1000)
+# London is too small to hold its number, so the number stands in the sea to the east and a line joins it to London.
+london  <- xp %>% filter(region == "London") %>% mutate(lx = cx + east + 150, ly = cy - 22)
+printed <- xp %>% filter(region != "London")
+named <- data.frame(region = c("North East", "Yorkshire and\nThe Humber", "East Midlands", "East of England", "South East", "South West", "West Midlands", "North West", "London"),
+                    x = c(455, 562, 574, 668, 478, 300, 308, 284, NA), y = c(602, 452, 374, 287, 60, 186, 300, 482, NA), hjust = c(0, 0, 0, 0, 0, 1, 1, 1, 0))
+named$x[9] <- london$lx[london$east == 0]; named$y[9] <- london$ly[london$east == 0] - 36             # 'London' under its number, beside the first map
+titles <- data.frame(x = 90 + apart_km * 0:1, y = 640, label = span_label(map_periods))
+keys <- data.frame(class = factor(rev(class_words), class_words), xmin = apart_km + 600, xmax = apart_km + 644, ymax = 578 - 40 * 0:4, ymin = 578 - 40 * 1:5)      # the key, over the sea north-east of the second map
+pp <- ggplot() +
+  geom_polygon(data = shapes, aes(x, y, group = interaction(period, region, part), fill = class), colour = "#FFFFFF", linewidth = 0.3) +
+  geom_segment(data = london, aes(x = cx + east + 14, y = cy - 3, xend = lx - 8, yend = ly + 2), colour = ink, linewidth = 0.5) +
+  geom_text(data = printed, aes(cx + east, cy, label = shown, colour = ink_on), fontface = "bold", size = pt / .pt, family = fig_font) +
+  geom_text(data = london, aes(lx, ly, label = shown), colour = ink, fontface = "bold", hjust = 0, size = pt / .pt, family = fig_font) +
+  geom_text(data = named, aes(x, y, label = region, hjust = hjust), colour = ink, size = pt / .pt, family = fig_font, lineheight = 0.9) +
+  geom_text(data = titles, aes(x, y, label = label), colour = ink, fontface = "bold", hjust = 0, size = (pt + 2) / .pt, family = fig_font) +
+  geom_rect(data = keys, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = class), colour = "#FFFFFF", linewidth = 0.6) +
+  geom_text(data = keys, aes(xmax + 12, (ymin + ymax) / 2, label = class), colour = ink, hjust = 0, size = pt / .pt, family = fig_font) +
+  annotate("text", x = apart_km + 600, y = 596, label = "Deaths per 100,000\na year", colour = ink, hjust = 0, vjust = 0, lineheight = 0.95, size = pt / .pt, family = fig_font) +
+  scale_fill_manual(values = class_cols, guide = "none") +
+  scale_colour_identity() +
+  coord_fixed(xlim = c(75, apart_km + 880), ylim = c(0, 665), expand = FALSE, clip = "off") +
+  slide_theme +
+  theme(axis.text = element_blank(), axis.title = element_blank(), panel.grid.major = element_blank())
+save_fig(pp, "slide_death_rates_by_region_maps_ages_25-49", full)
+
 # ---- notes, as text ---------------------------------------------------------------------------------------
 src <- paste0("Sources: ONS death registrations by region, and by year of registration and of occurrence (tables of December 2026), in which each death is counted in one",
               " cause group; ONS mid-year population estimates.")
@@ -326,6 +416,12 @@ notes <- c(
   paste0("Deaths at ages 25", dash, "49 that had occurred but were not yet registered at the end of each year, 1981", dash, "2022, persons, in days of deaths: 365.25 times their number,",
          " divided by the deaths registered in the year (script 17). If deaths and delays were steady this would be the mean time from death to registration. Later years are not",
          " drawn, because deaths still unregistered at the end of 2025 are missing from them. The grey strip marks 2020", dash, "22."),
+  "",
+  "slide_death_rates_by_region_maps_ages_25-49",
+  paste0("Death rates at ages 25", dash, "49 in the nine regions of England in 1981", dash, "90 and 2023", dash, "25, all causes, persons, per 100,000 a year, directly age-standardised to",
+         " the 2013 European Standard Population within the age band (script 18). The two maps share one scale of five classes, and the number on each region is its rate",
+         " rounded to a whole number. Outlines of the regions: ONS Open Geography Portal, Regions (December 2025), generalised to 500 m and clipped to the coastline. Source:",
+         " Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data ", copyright, " Crown copyright and database right 2026."),
   "", src)
 writeLines(enc2utf8(notes), file.path(outdir, "slide_chart_notes_regions_and_occurrence.txt"), useBytes = TRUE)
 cat("Files written to", normalizePath(outdir), "\n"); print(list.files(outdir, pattern = "region|registration"))
