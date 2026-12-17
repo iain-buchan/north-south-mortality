@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 17 of 18: the northern excess by year of occurrence in place of year of registration, and the
+# Script 17 of 19: the northern excess by year of occurrence in place of year of registration, and the
 #                 time between a death and its registration in North and South
 #
 # Iain Buchan, 16 Dec 2026. Exploratory work in progress; not peer reviewed.

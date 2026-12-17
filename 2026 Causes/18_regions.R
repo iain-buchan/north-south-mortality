@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 18 of 18: the nine regions - which parts of the North make up the northern excess, and through which causes
+# Script 18 of 19: the nine regions - which parts of the North make up the northern excess, and through which causes
 #
 # Iain Buchan, 16 Dec 2026. Exploratory work in progress; not peer reviewed.
 #

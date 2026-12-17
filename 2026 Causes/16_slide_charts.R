@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 16 of 18: nine of the main charts drawn again for slides, each at the size it takes on a
+# Script 16 of 19: nine of the main charts drawn again for slides, each at the size it takes on a
 #                 16:9 slide, with no text smaller than 18 points and fewer panels
 #
 # Iain Buchan, 9 Dec 2026; charts g to i added 10 Dec 2026. Exploratory work in progress; not peer reviewed.

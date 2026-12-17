@@ -1,6 +1,6 @@
 # =====================================================================
 # North-South divide in English mortality by cause of death, 1981-2025
-# Script 14 of 18: pooled cells and birth cohorts on the cause groups that count each death once - death rates
+# Script 14 of 19: pooled cells and birth cohorts on the cause groups that count each death once - death rates
 #                 beside the ratios, London taken out of the South, and age-period-cohort models of the excess
 #                 in drug-related and alcohol-related deaths
 #
